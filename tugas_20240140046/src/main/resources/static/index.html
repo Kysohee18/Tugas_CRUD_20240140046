@@ -86,6 +86,12 @@
                 jenisKelamin: $('#jenisKelamin').val()
             };
 
+            // Validasi KTP: Harus angka dan tepat 16 digit.
+            if (!/^\d{16}$/.test(payload.nomorKtp)) {
+                alert('Gagal! Nomor KTP harus berupa ALPHANUMERIC tepat 16 digit (hanya angka).');
+                return;
+            }
+
             const type = id ? 'PUT' : 'POST';
             const url = id ? `${apiUrl}/${id}` : apiUrl;
 

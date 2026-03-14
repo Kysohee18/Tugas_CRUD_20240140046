@@ -16,6 +16,9 @@ public class KtpServiceImpl implements KtpService {
 
     @Override
     public Ktp createKtp(Ktp ktp) {
+        if (ktp.getNomorKtp() == null || !ktp.getNomorKtp().matches("\\d{16}")) {
+            throw new RuntimeException("Nomor KTP harus 16 digit angka.");
+        }
         if (ktpRepository.existsByNomorKtp(ktp.getNomorKtp())) {
             throw new RuntimeException("Nomor KTP sudah terdaftar");
         }
