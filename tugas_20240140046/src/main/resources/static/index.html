@@ -106,8 +106,9 @@
                     $('#ktpId').val('');
                     loadKtpData();
                 },
-                error: function(err) {
-                    alert('Gagal menyimpan data. Pastikan nomor KTP unik.');
+                error: function(xhr) {
+                    const msg = xhr.responseText || 'Gagal menyimpan data';
+                    alert('Error dari server: ' + msg);
                 }
             });
         }

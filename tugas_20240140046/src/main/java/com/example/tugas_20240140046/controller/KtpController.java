@@ -20,6 +20,7 @@ public class KtpController {
         try {
             return ResponseEntity.ok(ktpService.createKtp(ktp));
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
