@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Manajemen KTP</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; }
+        .form-container, .table-container { margin-bottom: 30px; border: 1px solid #ccc; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        input, select, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box;}
+        button { background-color: #004080; color: white; cursor: pointer; border: none; }
+        .btn-delete { background-color: #d9534f; }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+    <h2>Manajemen Data KTP</h2>
+    <div id="notification" style="color: green; font-weight: bold; margin-bottom: 10px;"></div>
+
+    <div class="form-container">
+        <input type="hidden" id="ktpId">
+        <input type="text" id="nomorKtp" placeholder="Nomor KTP (16 Digit)" required>
+        <input type="text" id="namaLengkap" placeholder="Nama Lengkap" required>
+        <input type="text" id="alamat" placeholder="Alamat" required>
+        <input type="date" id="tanggalLahir" required>
+        <select id="jenisKelamin" required>
+            <option value="">Pilih Jenis Kelamin</option>
+            <option value="Laki-Laki">Laki-Laki</option>
+            <option value="Perempuan">Perempuan</option>
+        </select>
+        <button onclick="saveKtp()">Simpan Data</button>
+    </div>
+
+    <div class="table-container">
+        <table id="ktpTable">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Nomor KTP</th><th>Nama Lengkap</th><th>Alamat</th><th>Tanggal Lahir</th><th>Jenis Kelamin</th><th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        const apiUrl = '/ktp';
+
+        function showNotification(message) {
+            $('#notification').text(message).fadeIn().delay(3000).fadeOut();
+        }
+
+        function loadKtpData() {
+            $.ajax({
+                url: apiUrl,
+                type: 'GET',
+                success: function(data) {
+                    let rows = '';
+                    data.forEach(ktp => {
+                        rows += `<tr>
+                            <td>${ktp.id}</td>
+                            <td>${ktp.nomorKtp}</td>
+                            <td>${ktp.namaLengkap}</td>
+                            <td>${ktp.alamat}</td>
+                            <td>${ktp.tanggalLahir}</td>
+                            <td>${ktp.jenisKelamin}</td>
+                            <td>
+                                <button onclick="editKtp(${ktp.id})">Edit</button>
+                                <button class="btn-delete" onclick="deleteKtp(${ktp.id})">Hapus</button>
+                            </td>
+                        </tr>`;
+                    });
+                    $('#ktpTable tbody').html(rows);
+                }
+            });
+        }
+
+        function saveKtp() {
+            const id = $('#ktpId').val();
+            const payload = {
+                nomorKtp: $('#nomorKtp').val(),
+                namaLengkap: $('#namaLengkap').val(),
+                alamat: $('#alamat').val(),
+                tanggalLahir: $('#tanggalLahir').val(),
+                jenisKelamin: $('#jenisKelamin').val()
+            };
+
+            const type = id ? 'PUT' : 'POST';
+            const url = id ? `${apiUrl}/${id}` : apiUrl;
+
+            $.ajax({
+                url: url,
+                type: type,
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function() {
+                    showNotification(id ? 'Data berhasil diperbarui!' : 'Data berhasil ditambahkan!');
+                    $('input, select').val('');
+                    $('#ktpId').val('');
+                    loadKtpData();
+                },
+                error: function(err) {
+                    alert('Gagal menyimpan data. Pastikan nomor KTP unik.');
+                }
+            });
+        }
+
+        function editKtp(id) {
+            $.get(`${apiUrl}/${id}`, function(data) {
+                $('#ktpId').val(data.id);
+                $('#nomorKtp').val(data.nomorKtp);
+                $('#namaLengkap').val(data.namaLengkap);
+                $('#alamat').val(data.alamat);
+                $('#tanggalLahir').val(data.tanggalLahir);
+                $('#jenisKelamin').val(data.jenisKelamin);
+            });
+        }
+
+        function deleteKtp(id) {
+            if(confirm('Anda yakin ingin menghapus data ini?')) {
+                $.ajax({
+                    url: `${apiUrl}/${id}`,
+                    type: 'DELETE',
+                    success: function() {
+                        showNotification('Data berhasil dihapus!');
+                        loadKtpData();
+                    }
+                });
+            }
+        }
+
+        $(document).ready(function() { loadKtpData(); });
+    </script>
+</body>
+</html>
